@@ -1195,6 +1195,95 @@ new MutationObserver(() => {
     }, 100);
 }).observe(document.body, { childList: true, subtree: true });
 
+// Album line slide. Spotify slides a player bar title that doesn't fit, once per song: a second's
+// wait, out at 12px a second, a second's wait, back. Hovering pauses it and leaving plays it again.
+// The album line is the theme's own, so it gets the same here: its text goes in a clip box (like
+// Spotify's) and user.css turns --ps-marquee into the shift and the edge fade.
+const ALBUM_SLIDE_SPEED = 12; // px a second, Spotify's
+const ALBUM_SLIDE_WAIT = 1000;
+let albumLine = null;
+let albumSlide = null;
+let albumSlideTimer = 0;
+let albumLineHovered = false;
+
+// upstream rewrites the line on every song, so its text is moved into the box again each time
+function wrapAlbumLine() {
+    if (albumLine.childNodes.length === 1 && albumLine.firstElementChild?.classList.contains("ps-marquee")) return;
+    const box = document.createElement("span");
+    const text = document.createElement("span");
+    box.className = "ps-marquee";
+    text.append(...albumLine.childNodes);
+    box.append(text);
+    albumLine.append(box);
+}
+
+function albumLineOverflow() {
+    const box = albumLine.querySelector(":scope > .ps-marquee");
+    return box ? Math.max(0, Math.ceil(box.firstElementChild.getBoundingClientRect().width - box.clientWidth)) : 0;
+}
+
+function stopAlbumSlide() {
+    clearTimeout(albumSlideTimer);
+    albumSlideTimer = 0;
+    albumSlide?.cancel();
+    albumSlide = null;
+}
+
+function moveAlbumLine(from, to, then) {
+    albumSlide = albumLine.animate([{ "--ps-marquee": from + "px" }, { "--ps-marquee": to + "px" }], {
+        duration: (Math.abs(to - from) / ALBUM_SLIDE_SPEED) * 1000,
+        easing: "linear",
+        fill: "forwards"
+    });
+    if (albumLineHovered) albumSlide.pause();
+    albumSlide.finished.then(then, () => {});
+}
+
+function slideAlbumLine() {
+    albumSlideTimer = 0;
+    // ends past the overflow by the fade, so the last letters aren't faded
+    const distance = albumLineOverflow() + (parseFloat(getComputedStyle(albumLine).getPropertyValue("--ps-marquee-fade")) || 0);
+    moveAlbumLine(0, distance, () => {
+        albumSlideTimer = setTimeout(() => {
+            albumSlideTimer = 0;
+            moveAlbumLine(distance, 0, stopAlbumSlide);
+        }, ALBUM_SLIDE_WAIT);
+    });
+}
+
+function resetAlbumSlide(autoPlay) {
+    stopAlbumSlide();
+    if (!albumLine?.isConnected) return;
+    wrapAlbumLine();
+    const fits = albumLineOverflow() === 0;
+    albumLine.toggleAttribute("data-ps-marquee", !fits);
+    if (!fits && autoPlay) albumSlideTimer = setTimeout(slideAlbumLine, ALBUM_SLIDE_WAIT);
+}
+
+function watchAlbumLine() {
+    const line = document.getElementById("main-trackInfo-year");
+    if (!line || line === albumLine) return;
+    albumLine = line;
+    albumLineHovered = false;
+    // a new song rewrites the line, so its slide starts over
+    new MutationObserver(() => resetAlbumSlide(true)).observe(line, { childList: true, subtree: true, characterData: true });
+    // a width change (window, Lossless room) only re-checks whether it fits, never cuts a slide short
+    new ResizeObserver(() => {
+        if (!albumSlide && !albumSlideTimer) resetAlbumSlide(false);
+    }).observe(line);
+    line.addEventListener("pointerenter", () => {
+        albumLineHovered = true;
+        albumSlide?.pause();
+    });
+    line.addEventListener("pointerleave", () => {
+        albumLineHovered = false;
+        if (albumSlide?.playState === "paused") albumSlide.play();
+        else if (!albumSlide && !albumSlideTimer && line.hasAttribute("data-ps-marquee")) slideAlbumLine();
+    });
+    resetAlbumSlide(true);
+}
+setInterval(watchAlbumLine, 2000);
+
 (function Startup() {
     if (!Spicetify.showNotification) {
         setTimeout(Startup, 300);

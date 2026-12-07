@@ -1124,6 +1124,7 @@ div:has(> section[data-testid="home-page"]) > div[style*="background-color"] {
     --ps-lyrics-gap: 2vh;
     --ps-lyrics-card-height: 5.5em; /* synced lyrics in the now playing card, in lyric-size ems */
     --ps-lossless-size: 0.6875rem; /* Lossless icon in front of the album name, as tall as the album line's text */
+    --ps-marquee-fade: 6px; /* Spotify's edge fade on a sliding player bar title, used for the album line too */
     --ps-lossless-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='0' y='5' width='2' height='6' rx='1'/%3E%3Crect x='3.5' y='2.5' width='2' height='11' rx='1'/%3E%3Crect x='7' y='0' width='2' height='16' rx='1'/%3E%3Crect x='10.5' y='3.5' width='2' height='9' rx='1'/%3E%3Crect x='14' y='6' width='2' height='4' rx='1'/%3E%3C/svg%3E"); /* sound wave */
 }
 
@@ -1593,6 +1594,29 @@ aside[data-testid="now-playing-bar"] div:has(> div > [data-testid="volume-bar"])
 [data-testid="now-playing-widget-v2"]:has([data-testid="context-item-info-quality"]) #main-trackInfo-year::before {
     opacity: 1;
     transition: none;
+}
+
+/* album line slide, like Spotify's for a title that doesn't fit: default-dynamic.js wraps the line's
+ * text in a clip box and animates --ps-marquee. The box stays inside the Lossless room, so the text
+ * never slides under the icon, with Spotify's fade at both ends (the left one once it has moved). */
+@property --ps-marquee {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+#main-trackInfo-year > .ps-marquee {
+    display: block;
+    overflow: clip;
+}
+
+#main-trackInfo-year > .ps-marquee > span {
+    display: inline-block;
+    translate: calc(-1 * var(--ps-marquee)) 0;
+}
+
+#main-trackInfo-year[data-ps-marquee] > .ps-marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 min(var(--ps-marquee-fade), var(--ps-marquee)), #000 calc(100% - var(--ps-marquee-fade)), transparent);
 }
 
 /* explicit "E" tag */
