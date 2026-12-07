@@ -1525,6 +1525,7 @@ aside[data-testid="now-playing-bar"] div:has(> div > [data-testid="volume-bar"])
  * The rows are named, not counted: 1.3.11 added an empty row above the title. */
 [data-testid="now-playing-widget-v2"] > div:has([data-testid="now-playing-widget-v2-byline"]) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* the column's width, so long titles overflow and Spotify scrolls them */
     grid-template-areas: "top" "title" "byline" "album";
 }
 
