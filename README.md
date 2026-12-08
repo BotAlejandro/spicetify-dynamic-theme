@@ -21,8 +21,8 @@ A personal fork of [JulienMaille/spicetify-dynamic-theme](https://github.com/Jul
 
 ## Requirements
 
-- Spotify desktop (tested on 1.3.11)
-- [Spicetify CLI](https://github.com/spicetify/cli) installed and working (Spotify 1.3.11 runs on 2.46.7; a new Spotify version usually needs the latest Spicetify)
+- Spotify desktop (tested on 1.3.12)
+- [Spicetify CLI](https://github.com/spicetify/cli) installed and working (Spotify 1.3.12 runs on 2.46.7; a new Spotify version usually needs the latest Spicetify)
 - A valid Spicetify config directory already created
 
 ## Install / Update
