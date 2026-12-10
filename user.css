@@ -1629,6 +1629,50 @@ aside[data-testid="now-playing-bar"] div:has(> div > [data-testid="volume-bar"])
     mask-image: linear-gradient(90deg, transparent, #000 min(var(--ps-marquee-fade), var(--ps-marquee)), #000 calc(100% - var(--ps-marquee-fade)), transparent);
 }
 
+/* Spicetify's player bar buttons (Loopy Loop): Spotify 1.3.13 renamed the class Spicetify borrows for
+ * them, so they showed as the browser's grey button. They get the rules of Spotify's toggle buttons
+ * next to them, with the same variables, until Spicetify catches up. */
+.main-genericButton-button {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: var(--toggle-button-color, rgba(var(--spice-rgb-text), 0.7));
+    cursor: pointer;
+}
+
+.main-genericButton-button:is(:hover, :focus-visible) {
+    color: var(--toggle-button-hover-color, var(--spice-text));
+}
+
+.main-genericButton-buttonActive {
+    color: var(--toggle-button-active-color, var(--spice-button));
+}
+
+.main-genericButton-buttonActive:is(:hover, :focus-visible) {
+    color: var(--toggle-button-active-hover-color, var(--spice-button-active));
+}
+
+/* Spotify's dot under an active toggle */
+.main-genericButton-buttonActiveDot::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--toggle-button-indicator-color, var(--spice-button));
+}
+
 /* explicit "E" tag */
 [data-encore-id="tagIcon"] {
     color: var(--decorative-base) !important;
