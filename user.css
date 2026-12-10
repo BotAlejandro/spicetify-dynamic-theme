@@ -1268,6 +1268,16 @@ main > div > div:has(> div > [style*="--scrollAnimationRangeStart"]) > div[style
     box-shadow: inset 0 0 0 1px var(--ps-nav-rim);
 }
 
+/* on Spotify 1.3.13 Spicetify names Home main-globalNav-link-icon, so upstream's transparent !important
+ * for that class took away its circle; it keeps the pill fill of search and profile */
+#global-nav-bar button:has(+ * > [role="search"]) {
+    background-color: var(--background-elevated-base) !important;
+}
+
+#global-nav-bar button:has(+ * > [role="search"]):hover {
+    background-color: var(--background-elevated-highlight) !important;
+}
+
 /* the fade behind the shortcut hint would stack a second layer of the fill */
 #global-nav-bar [role="search"] span:has(> kbd) {
     --background-elevated-highlight: transparent;
